@@ -31,16 +31,18 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: openstack-test-${{ inputs.edition || 'standard' }}
-  cancel-in-progress: false
-
 jobs:
   test:
     runs-on: ubuntu-24.04
     timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        # One edition when dispatched, both on the temporary push trigger.
+        edition: ${{ fromJSON(inputs.edition && format('["{0}"]', inputs.edition) || '["standard","datacenter"]') }}
+    name: ${{ matrix.edition }}
     env:
-      KEY: images/windows-server-2008/${{ inputs.build || '20261129-60e85a5' }}/windows-server-2008-${{ inputs.edition || 'standard' }}-bios.qcow2
+      KEY: images/windows-server-2008/${{ inputs.build || '20261129-60e85a5' }}/windows-server-2008-${{ matrix.edition }}-bios.qcow2
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd  # v6
 
