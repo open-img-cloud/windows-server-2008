@@ -23,10 +23,6 @@ on:
         type: choice
         options: [dc3-a, dc4-a]
         default: dc3-a
-  # Temporary, while this workflow is not on main yet: workflow_dispatch
-  # only runs workflows of the default branch.
-  push:
-    branches: [openstack-test]
 
 permissions:
   contents: read
@@ -35,21 +31,17 @@ jobs:
   test:
     runs-on: ubuntu-24.04
     timeout-minutes: 90
-    strategy:
-      fail-fast: false
-      matrix:
-        # One edition when dispatched, both on the temporary push trigger.
-        edition: ${{ fromJSON(inputs.edition && format('["{0}"]', inputs.edition) || '["standard","datacenter"]') }}
-    name: ${{ matrix.edition }}
+    concurrency:
+      group: openstack-test-${{ inputs.edition }}
     env:
-      KEY: images/windows-server-2008/${{ inputs.build || '20261129-60e85a5' }}/windows-server-2008-${{ matrix.edition }}-bios.qcow2
+      KEY: images/windows-server-2008/${{ inputs.build }}/windows-server-2008-${{ inputs.edition }}-bios.qcow2
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd  # v6
 
       - name: Tools
         run: |
           sudo apt-get update -q
-          sudo apt-get install -yq --no-install-recommends freerdp2-x11 xvfb jq
+          sudo apt-get install -yq -o Acquire::Retries=5 --no-install-recommends freerdp2-x11 xvfb jq
           python3 -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" install --quiet boto3 python-openstackclient
           echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
@@ -75,7 +67,7 @@ jobs:
       - name: Test on Infomaniak
         env:
           OS_AUTH_URL: ${{ secrets.OS_AUTH_URL }}
-          OS_REGION_NAME: ${{ inputs.region || 'dc3-a' }}
+          OS_REGION_NAME: ${{ inputs.region }}
           OS_AUTH_TYPE: v3applicationcredential
           OS_APPLICATION_CREDENTIAL_ID: ${{ secrets.OS_APPLICATION_CREDENTIAL_ID }}
           OS_APPLICATION_CREDENTIAL_SECRET: ${{ secrets.OS_APPLICATION_CREDENTIAL_SECRET }}

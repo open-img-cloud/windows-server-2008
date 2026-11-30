@@ -200,6 +200,13 @@ in-guest log, boots the image once (`scripts/smoke.sh`), and stores the
 image in that private vault. The image is never a workflow artifact, and
 never published.
 
+`.github/workflows/openstack-test.yml` is a manual test of a stored image
+on a real OpenStack (Infomaniak Public Cloud, `scripts/ci/openstack-test.sh`):
+private Glance image with the properties above, hostname from the Nova
+metadata server, password readable with `nova get-password`, and an RDP
+logon with it (a wrong one is refused). Everything it creates is deleted at
+the end, and the password is masked in the logs.
+
 ## Repository layout
 
 ```
@@ -217,7 +224,7 @@ setup/oic/
 scripts/
   build.sh                   Linux entry point (assembles the setup CD)
   smoke.sh                   boot test of a built image (guest agent)
-  ci/                        CI helpers (vault, screenshots)
+  ci/                        CI helpers (vault, screenshots, OpenStack test)
 iso.sha256, deps.sha256      pinned inputs (sha256 and path in the vault)
 ```
 
