@@ -30,6 +30,9 @@ One compressed, sysprepped `qcow2` per build:
 - Cloudbase-Init 0.9.11: hostname, Administrator password, SSH keys and
   user data from the config drive or the metadata service, C: extended to
   the disk size;
+- Cloudbase-Init runs with `OPENSSL_ia32cap=~0x0`: its OpenSSL 1.0.2d
+  crashes in the SHA-1 code for the CPU SHA extensions, before posting the
+  password;
 - Remote Desktop and ping allowed, no hibernation, high performance power
   plan;
 - **BIOS** only: Windows Server 2008 does not boot under UEFI (OVMF).
